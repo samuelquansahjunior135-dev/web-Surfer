@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FindMe — New Tab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #151719;
+      --panel: #202326;
+      --panel-hover: #292d31;
+      --border: #34383d;
+      --text: #f3f5f7;
+      --muted: #9ba2aa;
+      --accent: #70d6c4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 20%, #26332f 0%, transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    .browser-bar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 20px;
+      background: #111315;
+      border-bottom: 1px solid #292c2f;
+    }
+
+    .window-dots { display: flex; gap: 7px; }
+    .window-dots i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #5d6268;
+    }
+    .window-dots i:first-child { background: #f06d68; }
+    .window-dots i:nth-child(2) { background: #eab954; }
+    .window-dots i:nth-child(3) { background: #59bb77; }
+
+    .nav-buttons { display: flex; gap: 6px; }
+    .icon-button {
+      border: 0;
+      background: transparent;
+      color: #c1c6cb;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .icon-button:hover { background: #292d31; }
+
+    .address-bar {
+      height: 34px;
+      max-width: 680px;
+      flex: 1;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 13px;
+      border: 1px solid #34383d;
+      border-radius: 9px;
+      background: #1b1e21;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .address-bar .lock { color: var(--accent); }
+
+    .toolbar-right { display: flex; gap: 6px; }
+
+    main {
+      width: min(1000px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 78px 0 60px;
+    }
+
+    .hero { text-align: center; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #8ce6d1, #53b6aa);
+      color: #12211f;
+      font-size: 23px;
+      font-weight: 800;
+      box-shadow: 0 7px 25px #62cbb633;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 48px);
+      letter-spacing: -2px;
+    }
+
+    .tagline { margin: 0 0 29px; color: var(--muted); }
+
+    .search-form {
+      width: min(680px, 100%);
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto;
+      padding: 6px 8px 6px 19px;
+      background: #f5f7f7;
+      border-radius: 16px;
+      box-shadow: 0 12px 40px #0005;
+    }
+
+    .search-symbol { color: #59636a; font-size: 21px; }
+
+    .search-form input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #202529;
+      font-size: 15px;
+    }
+
+    .search-form input::placeholder { color: #7f898f; }
+
+    .search-form button {
+      height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #223d39;
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .search-form button:hover { background: #2d5b52; }
+
+    .shortcuts {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 25px 0 58px;
+    }
+
+    .shortcut {
+      min-width: 76px;
+      padding: 10px 12px;
+      color: #cdd2d5;
+      text-decoration: none;
+      border-radius: 12px;
+      transition: background .15s, transform .15s;
+    }
+
+    .shortcut:hover {
+      background: #ffffff0e;
+      transform: translateY(-2px);
+    }
+
+    .shortcut-icon {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff15;
+      border-radius: 12px;
+      background: #272c2f;
+      font-size: 17px;
+    }
+
+    .shortcut span:last-child {
+      display: block;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .section-heading span { color: var(--muted); font-size: 12px; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      overflow: hidden;
+      min-height: 195px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      text-decoration: none;
+      color: var(--text);
+      transition: background .15s, transform .15s;
+    }
+
+    .card:hover {
+      background: var(--panel-hover);
+      transform: translateY(-3px);
+    }
+
+    .card-image {
+      height: 115px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, #2a615a, #263d50);
+      font-size: 35px;
+    }
+
+    .card:nth-child(2) .card-image {
+      background: linear-gradient(135deg, #553a5d, #a46c74);
+    }
+    .card:nth-child(3) .card-image {
+      background: linear-gradient(135deg, #31536b, #7b9b91);
+    }
+    .card:nth-child(4) .card-image {
+      background: linear-gradient(135deg, #755744, #b09161);
+    }
+    .card:nth-child(5) .card-image {
+      background: linear-gradient(135deg, #42496f, #8583b6);
+    }
+    .card:nth-child(6) .card-image {
+      background: linear-gradient(135deg, #316358, #81a891);
+    }
+
+    .card-copy { padding: 12px 14px; }
+    .card-copy h3 { margin: 0 0 4px; font-size: 13px; }
+    .card-copy p { margin: 0; color: var(--muted); font-size: 11px; }
+
+    footer {
+      padding: 32px 0 0;
+      text-align: center;
+      color: #737b82;
+      font-size: 11px;
+    }
+
+    @media (max-width: 700px) {
+      main { padding-top: 55px; }
+      .content-grid { grid-template-columns: repeat(2, 1fr); }
+      .browser-bar { padding: 0 11px; gap: 8px; }
+      .toolbar-right { display: none; }
+      .address-bar { font-size: 11px; }
+    }
+
+    @media (max-width: 440px) {
+      .window-dots { display: none; }
+      .content-grid { grid-template-columns: 1fr; }
+      .card { min-height: 180px; }
+      .card-image { height: 105px; }
+      .shortcuts { gap: 3px; }
+      .shortcut { min-width: 68px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="browser-bar">
+    <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="nav-buttons">
+      <button class="icon-button" aria-label="Back">‹</button>
+      <button class="icon-button" aria-label="Forward">›</button>
+      <button class="icon-button" aria-label="Reload" onclick="location.reload()">⟳</button>
+    </div>
+
+    <div class="address-bar">
+      <span class="lock">●</span>
+      <span>findme://new-tab</span>
+    </div>
+
+    <div class="toolbar-right">
+      <button class="icon-button" aria-label="Bookmark">☆</button>
+      <button class="icon-button" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <h1>FindMe</h1>
+      </div>
+      <p class="tagline">A little closer to what you’re looking for.</p>
+
+      <form class="search-form" action="https://www.google.com/search" method="get">
+        <span class="search-symbol" aria-hidden="true">⌕</span>
+        <input type="search" name="q" placeholder="Search the web or enter a URL" aria-label="Search the web" autofocus>
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <nav class="shortcuts" aria-label="Quick links">
+      <a class="shortcut" href="https://www.youtube.com">
+        <span class="shortcut-icon">▶</span><span>Video</span>
+      </a>
+      <a class="shortcut" href="https://www.wikipedia.org">
+        <span class="shortcut-icon">W</span><span>Wikipedia</span>
+      </a>
+      <a class="shortcut" href="https://www.reddit.com">
+        <span class="shortcut-icon">◉</span><span>Community</span>
+      </a>
+      <a class="shortcut" href="https://www.github.com">
+        <span class="shortcut-icon">⌘</span><span>Code</span>
+      </a>
+      <a class="shortcut" href="https://news.google.com">
+        <span class="shortcut-icon">▤</span><span>News</span>
+      </a>
+      <a class="shortcut" href="https://www.openstreetmap.org">
+        <span class="shortcut-icon">⌖</span><span>Maps</span>
+      </a>
+    </nav>
+
+    <section>
+      <div class="section-heading">
+        <h2>Explore</h2>
+        <span>Your quick starting points</span>
+      </div>
+
+      <div class="content-grid">
+        <a class="card" href="https://www.nationalgeographic.com">
+          <div class="card-image">🌿</div>
+          <div class="card-copy">
+            <h3>Explore the outdoors</h3>
+            <p>Nature, places, and fresh perspectives</p>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.imdb.com">
+          <div class="card-image">🎬</div>
+          <div class="card-copy">
+            <h3>Movies &amp; entertainment</h3>
+            <p>Find something new to watch</p>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.bbc.com/news">
+          <div class="card-image">📰</div>
+          <div class="card-copy">
+            <h3>Today’s headlines</h3>
+            <p>Catch up on the latest stories</p>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.allrecipes.com">
+          <div class="card-image">🍜</div>
+          <div class="card-copy">
+            <h3>Find a recipe</h3>
+            <p>Ideas for your next meal</p>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.khanacademy.org">
+          <div class="card-image">📚</div>
+          <div class="card-copy">
+            <h3>Learn something new</h3>
+            <p>Explore topics and useful skills</p>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.soundcloud.com">
+          <div class="card-image">🎧</div>
+          <div class="card-copy">
+            <h3>Listen and discover</h3>
+            <p>Find music for the moment</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <footer>FindMe · Your browser-style starting page</footer>
+  </main>
+</body>
+</html>
